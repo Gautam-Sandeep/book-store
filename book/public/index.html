@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Inventory</title>
+</head>
+<body>
+  <h1>📚 Book Inventory</h1>
+
+  <h2>Add Book</h2>
+  <form id="bookForm">
+    <input type="text" placeholder="Title" id="title" required><br>
+    <input type="text" placeholder="ISBN" id="isbn" required><br>
+    <input type="text" placeholder="Author" id="author"><br>
+    <input type="text" placeholder="Genre" id="genre"><br>
+    <input type="number" placeholder="Price" id="price"><br>
+    <input type="number" placeholder="Stock" id="stock"><br>
+    <input type="number" placeholder="Published Year" id="year"><br>
+    <button type="submit">Add Book</button>
+  </form>
+
+  <h2>All Books</h2>
+  <ul id="bookList"></ul>
+
+<script>
+const API = "http://localhost:3000/api/books";
+
+// Fetch books
+async function fetchBooks() {
+  const res = await fetch(API);
+  const books = await res.json();
+
+  const list = document.getElementById("bookList");
+  list.innerHTML = "";
+
+  books.forEach(book => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${book.title} (${book.isbn}) - ${book.author || "Unknown"}
+      <button onclick="deleteBook('${book._id}')">Delete</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+// Add book
+document.getElementById("bookForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const book = {
+    title: document.getElementById("title").value,
+    isbn: document.getElementById("isbn").value,
+    author: document.getElementById("author").value,
+    genre: document.getElementById("genre").value,
+    price: document.getElementById("price").value,
+    stock: document.getElementById("stock").value,
+    publishedYear: document.getElementById("year").value
+  };
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(book)
+  });
+
+  fetchBooks();
+});
+
+// Delete book
+async function deleteBook(id) {
+  await fetch(`${API}/${id}`, {
+    method: "DELETE"
+  });
+  fetchBooks();
+}
+
+fetchBooks();
+</script>
+
+</body>
+</html>
